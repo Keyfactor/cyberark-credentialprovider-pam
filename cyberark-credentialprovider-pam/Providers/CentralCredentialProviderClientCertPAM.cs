@@ -44,7 +44,7 @@ namespace Keyfactor.Extensions.Pam.CyberArk
             _handler = handler;
         }
         
-        public string Name => "CyberArk-CentralCredentialProvider-ClientCert";
+        public string Name => "CyberArk-ClientAuth-CentralCredentialProvider";
         
         public string GetPassword(Dictionary<string, string> instanceParameters, Dictionary<string, string> initializationInfo)
         {

@@ -1,3 +1,7 @@
+# 2.3.1
+## Fixes
+- Fixed the Name property on the ClientAuth PAM Type class, fixing an issue where Command-side installations of the PAM type failed to recognize the type correctly.
+
 # 2.3.0
 ## Features
 - Added support for providing the client certificate as either a Base64-encoded string or as a file path to a PFX, with precedence given to the Base64-encoded string when both are provided.
