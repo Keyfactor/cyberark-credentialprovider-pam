@@ -21,20 +21,21 @@ using Xunit.Abstractions;
 
 namespace cyberark_credentialprovider_pam_tests.Providers;
 
-public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
+public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest<CentralCredentialProviderPAM>
 {
-    private readonly CentralCredentialProviderPAM _sut;
     private readonly TestHttpMessageHandler _testHttpMessageHandler;
     
     public CentralCredentialProviderPAMTests(ITestOutputHelper output)
     {
-        var logger = BuildLogger<CentralCredentialProviderPAM>(output);
+        var logger = BuildLogger(output);
         
         _testHttpMessageHandler = new TestHttpMessageHandler();
         var httpClient = new CyberArkVaultHttpClient(logger, _testHttpMessageHandler);
-        _sut = new CentralCredentialProviderPAM(logger, httpClient);
+        Sut = new CentralCredentialProviderPAM(logger, httpClient);
     }
-    
+
+    protected override string ProviderName => "CyberArk-CentralCredentialProvider";
+
     protected override Dictionary<string, string> CreateInitializationInfo() => new()
     {
         { "AppId", TestAppId },
@@ -77,13 +78,13 @@ public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
         // Act & Assert - Scenario 1: Key is missing from dictionary
         initializationInfo.Remove(keyToRemove);
         var exception1 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception1.Message);
         
         // Act & Assert - Scenario 2: Key is present but value is empty
         initializationInfo[keyToRemove] = "";
         var exception2 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception2.Message);
     }
     
@@ -101,13 +102,13 @@ public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
         // Act & Assert - Scenario 1: Key is missing from dictionary
         instanceParams.Remove(keyToRemove);
         var exception1 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception1.Message);
         
         // Act & Assert - Scenario 2: Key is present but value is empty
         instanceParams[keyToRemove] = "";
         var exception2 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception2.Message);
     }
 
@@ -120,7 +121,7 @@ public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
         SetupSuccessfulPasswordRetrieval();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -139,7 +140,7 @@ public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
         var instanceParams = CreateInstanceParams();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -164,7 +165,7 @@ public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
         var instanceParams = CreateInstanceParams();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -194,7 +195,7 @@ public class CentralCredentialProviderPAMTests : BaseCredentialProviderPAMTest
 
         // Act
         var exception = Assert.Throws<HttpClientException>(() =>
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
 
         // Assert
         Assert.Contains("Failed to retrieve secret from CyberArk Central Credential Provider", exception.Message);

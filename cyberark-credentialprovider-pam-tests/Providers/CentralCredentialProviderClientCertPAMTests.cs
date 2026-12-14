@@ -22,9 +22,8 @@ using Xunit.Abstractions;
 
 namespace cyberark_credentialprovider_pam_tests.Providers;
 
-public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProviderPAMTest
+public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProviderPAMTest<CentralCredentialProviderClientCertPAM>
 {
-    private readonly CentralCredentialProviderClientCertPAM _sut;
     private readonly TestHttpMessageHandler _testHttpMessageHandler;
 
     // A sample PFX certificate encoded in Base64 format for testing purposes only. Not used in any real environment.
@@ -38,11 +37,13 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
 
     public CentralCredentialProviderClientCertPAMTests(ITestOutputHelper output)
     {
-        var logger = BuildLogger<CentralCredentialProviderClientCertPAM>(output);
+        var logger = BuildLogger(output);
 
         _testHttpMessageHandler = new TestHttpMessageHandler();
-        _sut = new CentralCredentialProviderClientCertPAM(logger, _testHttpMessageHandler);
+        Sut = new CentralCredentialProviderClientCertPAM(logger, _testHttpMessageHandler);
     }
+
+    protected override string ProviderName => "CyberArk-ClientAuth-CentralCredentialProvider";
 
     protected override Dictionary<string, string> CreateInitializationInfo() => new()
     {
@@ -97,7 +98,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         else initializationInfo[key] = value;
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() => _sut.GetPassword(instanceParams, initializationInfo));
+        var ex = Assert.Throws<ArgumentException>(() => Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal($"Required initialization info field {key} was missing a value or was not defined as expected in dictionary.", ex.Message);
     }
 
@@ -119,7 +120,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         else instanceParams[key] = value;
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() => _sut.GetPassword(instanceParams, initializationInfo));
+        var ex = Assert.Throws<ArgumentException>(() => Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal($"Required instance parameter field {key} was missing a value or was not defined as expected in dictionary.", ex.Message);
     }
 
@@ -152,7 +153,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         else initializationInfo["PfxFilePath"] = pathValue;
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentException>(() => _sut.GetPassword(instanceParams, initializationInfo));
+        var ex = Assert.Throws<ArgumentException>(() => Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal("Either PfxBase64 or PfxFilePath must be provided in initialization info", ex.Message);
     }
 
@@ -171,7 +172,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         SetupSuccessfulPasswordRetrieval();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -188,7 +189,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         initializationInfo["PfxFilePath"] = path;
 
         // Act & Assert
-        var exception = Assert.Throws<ArgumentException>(() => _sut.GetPassword(instanceParams, initializationInfo));
+        var exception = Assert.Throws<ArgumentException>(() => Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Contains($"Error reading PFX file from path '{path}'", exception.Message);
     }
 
@@ -206,7 +207,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         SetupSuccessfulPasswordRetrieval();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -225,7 +226,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         initializationInfo["PfxFilePath"] = ValidPfxFilePath;
 
         // Act & Assert
-        Assert.Throws<FormatException>(() => _sut.GetPassword(instanceParams, initializationInfo));
+        Assert.Throws<FormatException>(() => Sut.GetPassword(instanceParams, initializationInfo));
     }
 
     // -------------------------------------------------------------------------
@@ -241,7 +242,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         SetupSuccessfulPasswordRetrieval();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -258,7 +259,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         SetupSuccessfulPasswordRetrieval();
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -280,7 +281,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         SetupSuccessfulPasswordRetrieval(ExpectedSecret, req => capturedRequest = req);
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -304,7 +305,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         SetupSuccessfulPasswordRetrieval(ExpectedSecret, req => capturedRequest = req);
 
         // Act
-        var password = _sut.GetPassword(instanceParams, initializationInfo);
+        var password = Sut.GetPassword(instanceParams, initializationInfo);
 
         // Assert
         Assert.Equal(ExpectedSecret, password);
@@ -333,7 +334,7 @@ public class CentralCredentialProviderClientCertPAMTests : BaseCredentialProvide
         });
 
         // Act
-        var exception = Assert.Throws<HttpClientException>(() => _sut.GetPassword(instanceParams, initializationInfo));
+        var exception = Assert.Throws<HttpClientException>(() => Sut.GetPassword(instanceParams, initializationInfo));
 
         // Assert
         Assert.Contains("Failed to retrieve secret from CyberArk Central Credential Provider", exception.Message);

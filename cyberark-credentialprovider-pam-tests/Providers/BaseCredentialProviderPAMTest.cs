@@ -12,14 +12,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using Keyfactor.Platform.Extensions;
 using MartinCostello.Logging.XUnit;
 using Microsoft.Extensions.Logging;
 using Xunit.Abstractions;
 
 namespace cyberark_credentialprovider_pam_tests.Providers;
 
-public abstract class BaseCredentialProviderPAMTest
+public abstract class BaseCredentialProviderPAMTest<T> where T : IPAMProvider
 {
+    protected T Sut = default!;
+    protected abstract string ProviderName { get; }
+    
     // Test data constants
     protected const string ExpectedSecret = "foobar";
     protected const string TestAppId = "TestAppId";
@@ -32,12 +36,18 @@ public abstract class BaseCredentialProviderPAMTest
     protected abstract Dictionary<string, string> CreateInitializationInfo();
     protected abstract Dictionary<string, string> CreateInstanceParams();
 
-    protected ILogger BuildLogger<T>(ITestOutputHelper output, LogLevel logLevel = LogLevel.Trace)
+    protected ILogger BuildLogger(ITestOutputHelper output, LogLevel logLevel = LogLevel.Trace)
     {
         var loggerFactory = LoggerFactory.Create(builder =>
             builder.AddProvider(new XUnitLoggerProvider(output, new XUnitLoggerOptions()))
                 .SetMinimumLevel(logLevel));
         
-        return loggerFactory.CreateLogger<CentralCredentialProviderPAMTests>();
+        return loggerFactory.CreateLogger<T>();
+    }
+    
+    [Fact]
+    public void TestProviderName()
+    {
+        Assert.Equal(ProviderName, Sut.Name);
     }
 }
