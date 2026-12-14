@@ -16,10 +16,15 @@ using Keyfactor.Extensions.Pam.CyberArk;
 
 namespace cyberark_credentialprovider_pam_tests.Providers;
 
-public class SdkCrendentialProviderPAMTests : BaseCredentialProviderPAMTest
+public class SdkCrendentialProviderPAMTests : BaseCredentialProviderPAMTest<SdkCredentialProviderPAM>
 {
-    private readonly SdkCredentialProviderPAM _sut = new();
-    
+    public SdkCrendentialProviderPAMTests()
+    {
+        Sut = new SdkCredentialProviderPAM();
+    }
+
+    protected override string ProviderName => "CyberArk-SdkCredentialProvider";
+
     protected override Dictionary<string, string> CreateInitializationInfo() => new()
     {
         { "AppId", TestAppId },
@@ -47,13 +52,13 @@ public class SdkCrendentialProviderPAMTests : BaseCredentialProviderPAMTest
         // Act & Assert - Scenario 1: Key is missing from dictionary
         initializationInfo.Remove(keyToRemove);
         var exception1 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception1.Message);
         
         // Act & Assert - Scenario 2: Key is present but value is empty
         initializationInfo[keyToRemove] = "";
         var exception2 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception2.Message);
     }
     
@@ -71,13 +76,13 @@ public class SdkCrendentialProviderPAMTests : BaseCredentialProviderPAMTest
         // Act & Assert - Scenario 1: Key is missing from dictionary
         instanceParams.Remove(keyToRemove);
         var exception1 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception1.Message);
         
         // Act & Assert - Scenario 2: Key is present but value is empty
         instanceParams[keyToRemove] = "";
         var exception2 = Assert.Throws<ArgumentException>(() => 
-            _sut.GetPassword(instanceParams, initializationInfo));
+            Sut.GetPassword(instanceParams, initializationInfo));
         Assert.Equal(expectedMessage, exception2.Message);
     }
     
